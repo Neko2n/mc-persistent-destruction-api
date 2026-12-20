@@ -1,0 +1,32 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+.cache
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea/*
+!.idea/scopes
+
+# vscode
+.vscode/*
+!.vscode/settings.json
+!.vscode/jdt.prefs
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+runs
+
+generated

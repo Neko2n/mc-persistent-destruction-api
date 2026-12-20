@@ -1,0 +1,15 @@
+# Eclipse JDT compiler options for the VS Code Java language server.
+# Loaded via "java.settings.url" in persistent_destruction.code-workspace.
+
+# Don't warn when unannotated library values flow into @Nonnull
+org.eclipse.jdt.core.compiler.problem.nullUncheckedConversion=ignore
+# Trust "if (field != null) field.foo()" checks on @Nullable fields
+org.eclipse.jdt.core.compiler.problem.syntacticNullAnalysisForFields=enabled
+# Keep the warnings you DO want
+org.eclipse.jdt.core.compiler.problem.nullReference=warning
+org.eclipse.jdt.core.compiler.problem.potentialNullReference=warning
+org.eclipse.jdt.core.compiler.problem.nullSpecViolation=error
+
+# Treat JetBrains annotations (used in Minecraft's code) like javax ones
+org.eclipse.jdt.core.compiler.annotation.nullable.secondary=org.jetbrains.annotations.Nullable
+org.eclipse.jdt.core.compiler.annotation.nonnull.secondary=org.jetbrains.annotations.NotNull

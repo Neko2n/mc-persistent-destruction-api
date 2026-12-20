@@ -1,0 +1,56 @@
+Persistent Destruction API
+Copyright (c) 2026 Neko2n
+All Rights Reserved.
+
+This software, including its source code, compiled binaries, textures,
+models, sounds, and other assets (collectively, "the Mod"), is the property
+of the copyright holder. Except as expressly permitted below, no part of the
+Mod may be copied, modified, distributed, sublicensed, or sold without prior
+written permission from the copyright holder.
+
+The following permissions are granted:
+
+1. Modpacks
+
+   You may include unmodified copies of the Mod's official release files in
+   modpacks, and distribute those modpacks, for both commercial and
+   non-commercial purposes, provided that:
+
+   a. The Mod's files are not altered in any way. Changing files generated
+      by the Mod at runtime (eg. configuration files) is not considered
+      altering the Mod.
+   b. The Mod is credited to its author, and its name is not misrepresented.
+
+2. Derivative Works
+
+   You may modify the Mod and distribute modified versions or other works
+   based on the Mod ("Derivative Works"), provided that:
+
+   a. Derivative Works are distributed for non-commercial purposes only. You
+      may not sell them, place them behind a paywall, or otherwise charge for
+      access to them, and you may not receive any money or other compensation
+      from or in connection with their distribution, whether directly or
+      through a reward or monetization program.
+   b. Derivative Works clearly credit the original Mod and its author, and
+      state that they are modified and not official versions of the Mod.
+   c. Derivative Works include a copy of this license, and remain subject to
+      its terms.
+   d. Derivative Works must be distributed with their complete source code,
+      or with clear instructions for obtaining it, free of charge. The source
+      code must be made available under the terms of this license, must
+      include any assets required to build the Derivative Work, and must
+      remain available for as long as the Derivative Work is distributed.
+
+3. Personal Use
+
+   You may download, install, and use the Mod, and view and modify its source
+   code for personal use.
+
+Any use not expressly permitted above is reserved by the copyright holder.
+
+THE MOD IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+OR IN CONNECTION WITH THE MOD OR THE USE OF OR OTHER DEALINGS IN THE MOD.

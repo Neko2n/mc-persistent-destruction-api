@@ -1,0 +1,40 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "${mod_author}"
+    ],
+    "license": "${license}",
+    "icon": "${mod_id}.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "dev.nekotune.persistent_destruction.PersistentDestruction\$Fabric"
+        ],
+        "client": [
+            "dev.nekotune.persistent_destruction.client.PersistentDestructionClient\$Fabric"
+        ],
+        "modmenu": [
+            "dev.nekotune.persistent_destruction.client.ModMenuApiImpl"
+        ]
+    },
+    "accessWidener": "${mod_id}.accesswidener",
+    "mixins": [
+        "mixins/${mod_id}/minecraft.mixins.json",
+        "mixins/${mod_id}/fabric.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${fabric_loader_version}",
+        "fabric-api": "*",
+        "forgeconfigapiport": ">=${forge_config_api_port_version}",
+        "platform_api": ">=${platform_api_version}",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}"
+    },
+    "suggests": {
+        "modmenu": ">=${modmenu_version}"
+    }
+}
