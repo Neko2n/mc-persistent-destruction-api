@@ -23,7 +23,7 @@ dependencies {
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forge_config_api_port_version}"
     compileOnly name: 'multimine-1.21.1.1NF'
-    compileOnly "dev.nekotune:platform_api-common-${minecraft_version}:${platform_api_version}"
+    compileOnly "com.github.Neko2n.mc-platform-api:platform_api-common-${minecraft_version}:v${platform_api_version}"
 }
 
 configurations {
@@ -52,6 +52,16 @@ repositories {
     mavenCentral()
     flatDir {
         dir 'libs'
-        dir 'libs/platform_api'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://jitpack.io'
+                metadataSources { mavenPom(); artifact(); ignoreGradleMetadataRedirection() }
+            }
+        }
+        filter {
+            includeGroup 'com.github.Neko2n.mc-platform-api'
+        }
     }
 }

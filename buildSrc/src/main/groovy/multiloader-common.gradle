@@ -13,6 +13,13 @@ java {
     withJavadocJar()
 }
 
+tasks.withType(Javadoc).configureEach {
+    // Don't fail the build on doc-comment lint (malformed HTML, missing tags, etc.)
+    options.addStringOption('Xdoclint:none', '-quiet')
+    // Render the JDK-style tags instead of reporting them as unknown
+    options.tags('apiNote:a:API Note:', 'implSpec:a:Implementation Requirements:', 'implNote:a:Implementation Note:')
+}
+
 repositories {
     mavenCentral()
     // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository

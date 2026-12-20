@@ -5,12 +5,23 @@ plugins {
 
 repositories {
     flatDir {
-        dir rootProject.file('common/libs/platform_api')
+        dir 'libs'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://jitpack.io'
+                metadataSources { mavenPom(); artifact(); ignoreGradleMetadataRedirection() }
+            }
+        }
+        filter {
+            includeGroup 'com.github.Neko2n.mc-platform-api'
+        }
     }
 }
 
 dependencies {
-    jarJar(implementation("dev.nekotune:platform_api-neoforge-${minecraft_version}:${platform_api_version}"))
+    jarJar(implementation("com.github.Neko2n.mc-platform-api:platform_api-neoforge-${minecraft_version}:v${platform_api_version}"))
 }
 
 neoForge {
