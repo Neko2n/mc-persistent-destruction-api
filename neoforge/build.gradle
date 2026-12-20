@@ -53,12 +53,3 @@ neoForge {
         }
     }
 }
-
-repositories {
-    flatDir { dir rootProject.file('common/libs') }
-}
-
-dependencies {
-    implementation "dev.nekotune:platform_api/platform_api-neoforge-1.21.1:1.0.0"
-    jarJar "dev.nekotune:platform_api/platform_api-neoforge-1.21.1:1.0.0"
-}
