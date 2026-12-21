@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import atomicstryker.multimine.common.MultiMineServer;
 import atomicstryker.multimine.common.PartiallyMinedBlock;
+import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.persistent_destruction.mixin.multimine.common.MultiMineServerAccessor;
 import net.minecraft.core.BlockPos;
