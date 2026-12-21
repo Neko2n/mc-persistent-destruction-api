@@ -6,6 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
+import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
 import dev.nekotune.persistent_destruction.common.server.service.IWriteableBlockDestructionService;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
