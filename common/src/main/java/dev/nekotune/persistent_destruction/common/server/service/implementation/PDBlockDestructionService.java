@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nullable;
-import javax.annotation.OverridingMethodsMustInvokeSuper;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
@@ -43,7 +42,7 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
     public PDBlockDestructionService(final ServerLevel level) {
         this.level = level;
     }
-    
+
     protected int regenDelayTicks(final BlockDestructionData target) {
         return REGEN_DELAY_TICKS;
     }
@@ -70,8 +69,7 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
 
     // Handles block regen
     @Override
-    @OverridingMethodsMustInvokeSuper
-    public void tick() {
+    public final void tick() {
         final long now = this.level().getGameTime();
         List.copyOf(this.destructionData.values()).forEach(blockDestruction -> {
             final long key = blockDestruction.pos().asLong();
@@ -84,7 +82,17 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
                 if (!healed.isDamaged())
                     this.blockLastDamagedTicks.remove(key);
             }
+            this.onTicked(blockDestruction);
         });
+    }
+
+    /**
+     * Called each time a {@link BlockDestructionData} object is updated in
+     * {@link PDBlockDestructionService#tick}.
+     * 
+     * @param ticked The block destruction that was updated this tick
+     */
+    protected void onTicked(final BlockDestructionData ticked) {
     }
 
     /**
@@ -121,6 +129,23 @@ public class PDBlockDestructionService implements IWriteableBlockDestructionServ
                 Platform.get().network().sendToClient(player, payload);
             }
         }
+        this.onChanged(breaker, old, data);
+    }
+
+    /**
+     * Called each time a change is made to a block's destruction data through a
+     * call to {@link PDBlockDestructionService#put}.
+     * 
+     * @param breaker            The player responsible for the change in
+     *                           destruction, or null if the destruction was not
+     *                           caused by a player
+     * @param oldDestructionData The block's old destruction data from before the
+     *                           change was applied
+     * @param newDestructionData The block's new destruction data
+     */
+    protected void onChanged(final @Nullable ServerPlayer breaker,
+            final BlockDestructionData oldDestructionData,
+            final BlockDestructionData newDestructionData) {
     }
 
     @Override
