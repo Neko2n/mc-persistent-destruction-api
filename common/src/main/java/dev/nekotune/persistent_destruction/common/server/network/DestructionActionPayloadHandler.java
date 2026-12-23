@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.WeakHashMap;
 
 import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
-import dev.nekotune.persistent_destruction.common.core.definition.IDestructionAction;
+import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
 import dev.nekotune.persistent_destruction.common.core.network.payload.DestructionActionPayload;
 import dev.nekotune.persistent_destruction.common.core.network.util.TokenLimiter;
 import dev.nekotune.persistent_destruction.common.server.extension.PDServerLevel_;
@@ -43,7 +43,7 @@ public class DestructionActionPayloadHandler implements PayloadHandler<Destructi
         final PDServerLevel_ pdServerLevel = PDServerLevel_.get(sender.serverLevel());
         final IBlockDestructionService levelDestruction = pdServerLevel.blockDestruction();
         if (action.validate(blockPos, sender)) {
-            levelDestruction.add(sender, destruction);
+            levelDestruction.add(sender, destruction, action.blockBreakHandler());
         }
     }
 }

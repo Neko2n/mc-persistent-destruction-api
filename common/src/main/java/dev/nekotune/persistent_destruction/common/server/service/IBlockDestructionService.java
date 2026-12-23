@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
+import dev.nekotune.persistent_destruction.common.core.IBlockBreakHandler;
 import dev.nekotune.persistent_destruction.common.core.network.payload.BlockDestructionBroadcastPayload;
 import dev.nekotune.platform_api.api.Platform;
 import net.minecraft.core.BlockPos;
@@ -60,13 +61,15 @@ public interface IBlockDestructionService {
     /**
      * Adds persistent destruction to the given block.
      * 
-     * @param breaker  The entity responsible for the destruction, or null if the
-     *                 destruction was not caused by an entity.
-     * @param blockPos The block to add destruction to
-     * @param damage   Amount of destruction to add. Values <= 0 are ignored.
+     * @param breaker      The entity responsible for the destruction, or null if
+     *                     the
+     *                     destruction was not caused by an entity.
+     * @param blockPos     The block to add destruction to
+     * @param damage       Amount of destruction to add. Values <= 0 are ignored.
+     * @param breakHandler How to handle when blocks' destruction values reach 1
      */
     public void add(final @Nullable Entity breaker, final BlockPos blockPos,
-            final float damage);
+            final float damage, final IBlockBreakHandler breakHandler);
 
     /**
      * Adds persistent destruction to many blocks at once.
@@ -74,9 +77,11 @@ public interface IBlockDestructionService {
      * @param breaker     The entity responsible for the destruction, or null if the
      *                    destruction was not caused by an entity.
      * @param destruction The destruction to add
+     * @param breakHandler How to handle when blocks' destruction values reach 1
      */
     public void add(final @Nullable Entity breaker,
-            final Collection<BlockDestructionData> destruction);
+            final Collection<BlockDestructionData> destruction,
+            final IBlockBreakHandler breakHandler);
 
     /**
      * Clears persistent destruction from the given block.

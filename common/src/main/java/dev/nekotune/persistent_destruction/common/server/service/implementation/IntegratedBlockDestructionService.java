@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
+import dev.nekotune.persistent_destruction.common.core.IBlockBreakHandler;
 import dev.nekotune.persistent_destruction.common.core.network.payload.BlockDestructionBroadcastPayload;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
@@ -132,7 +133,7 @@ public class IntegratedBlockDestructionService implements IBlockDestructionServi
             }
             this.onTicked(blockDestruction);
         });
-        this.put(null, healedBlocks);
+        this.put(null, healedBlocks, IBlockBreakHandler.DEFAULT);
     }
 
     /**
@@ -149,35 +150,39 @@ public class IntegratedBlockDestructionService implements IBlockDestructionServi
      */
     @Override
     public final void add(final @Nullable Entity breaker, final BlockPos blockPos,
-            final float damage) {
+            final float damage, final IBlockBreakHandler breakHandler) {
         if (damage <= 0f)
             return;
-        this.put(breaker, Set.of(new BlockDestructionData(blockPos, this.get(blockPos).damage() + damage)));
+        final float added = this.get(blockPos).damage() + damage;
+        this.put(breaker, Set.of(new BlockDestructionData(blockPos, added)), breakHandler);
     }
 
     @Override
     public void add(final @Nullable Entity breaker,
-            final Collection<BlockDestructionData> destruction) {
+            final Collection<BlockDestructionData> destruction,
+            final IBlockBreakHandler breakHandler) {
         this.put(breaker, destruction.stream()
                 .filter(d -> d.isDamaged())
                 .map(d -> new BlockDestructionData(d.pos(), this.get(d.pos()).damage() + d.damage()))
-                .toList());
+                .toList(), breakHandler);
     }
 
     @Override
     public final void clear(final BlockPos blockPos) {
-        this.put(null, Set.of(new BlockDestructionData(blockPos, 0f)));
+        this.put(null, Set.of(new BlockDestructionData(blockPos, 0f)),
+                IBlockBreakHandler.DEFAULT);
     }
 
     @Override
     public final void clear(final Collection<BlockPos> blocks) {
         this.put(null, blocks.stream()
                 .map(pos -> new BlockDestructionData(pos, 0f))
-                .toList());
+                .toList(), IBlockBreakHandler.DEFAULT);
     }
 
     private void put(final @Nullable Entity breaker,
-            final Collection<BlockDestructionData> destruction) {
+            final Collection<BlockDestructionData> destruction,
+            final IBlockBreakHandler breakHandler) {
         if (destruction.isEmpty())
             return;
 
@@ -218,11 +223,7 @@ public class IntegratedBlockDestructionService implements IBlockDestructionServi
                     toSync.add(new BlockDestructionData(pos, 0f));
                 final BlockState state = level.getBlockState(pos);
                 if (!state.isAir()) {
-                    if (breaker != null && breaker instanceof final ServerPlayer player) {
-                        player.gameMode.destroyBlock(pos);
-                    } else {
-                        level.destroyBlock(pos, true);
-                    }
+                    breakHandler.breakBlock(level, pos, state, breaker);
                 }
             } else if (blockDestruction.stage() != old.stage()) {
                 toSync.add(blockDestruction);

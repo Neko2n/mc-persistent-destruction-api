@@ -1,6 +1,7 @@
 package dev.nekotune.persistent_destruction.common.server.hook;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestructionConfig;
+import dev.nekotune.persistent_destruction.common.core.IBlockBreakHandler;
 import dev.nekotune.persistent_destruction.common.server.extension.PDServerLevel_;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
 import dev.nekotune.persistent_destruction.mixin.minecraft.common.ServerPlayerGameModeMixin;
@@ -24,7 +25,7 @@ public final class ServerPlayerGameModeHooks {
             return;
         final IBlockDestructionService levelDestruction = PDServerLevel_.get(level).blockDestruction();
         final float damage = state.getDestroyProgress(player, level, pos);
-        levelDestruction.add(player, pos, damage);
+        levelDestruction.add(player, pos, damage, IBlockBreakHandler.DEFAULT);
     }
 
     /**

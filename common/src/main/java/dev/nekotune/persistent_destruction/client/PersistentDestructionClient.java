@@ -12,7 +12,7 @@ import dev.nekotune.persistent_destruction.client.extension.PDLevelRenderer_;
 import dev.nekotune.persistent_destruction.client.network.PDClientNetworkHandler;
 import dev.nekotune.persistent_destruction.common.PersistentDestruction;
 import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
-import dev.nekotune.persistent_destruction.common.core.definition.IDestructionAction;
+import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
 import dev.nekotune.persistent_destruction.common.core.network.payload.DestructionActionPayload;
 import dev.nekotune.persistent_destruction.common.core.network.util.TokenLimiter;
 import dev.nekotune.persistent_destruction.mixin.minecraft.client.ClientLevelAccessor;

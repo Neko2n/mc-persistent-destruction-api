@@ -3,7 +3,7 @@ package dev.nekotune.persistent_destruction.api;
 import dev.nekotune.persistent_destruction.client.PersistentDestructionClient;
 import dev.nekotune.persistent_destruction.client.extension.PDLevelRenderer_;
 import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
-import dev.nekotune.persistent_destruction.common.core.definition.IDestructionAction;
+import dev.nekotune.persistent_destruction.common.core.content.IDestructionAction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
