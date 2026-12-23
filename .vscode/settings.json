@@ -17,7 +17,7 @@
         "javax.annotation.ParametersAreNonnullByDefault"
     ],
     "java.settings.url": ".vscode/jdt.prefs",
-    "java.jdt.ls.vmargs": "-Xmx4G -XX:+UseG1GC",
+    "java.jdt.ls.vmargs": "-Xmx8G -XX:+UseG1GC",
     "files.watcherExclude": {
         "**/.git/objects/**": true,
         "**/target/**": true,
