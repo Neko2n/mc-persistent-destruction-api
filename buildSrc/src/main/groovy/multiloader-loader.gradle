@@ -1,5 +1,6 @@
 plugins {
     id 'multiloader-common'
+    id 'eclipse'
 }
 
 configurations {
@@ -21,6 +22,26 @@ dependencies {
     commonResources project(path: ':common', configuration: 'commonResources')
     compileOnly rootProject.files('common/libs/multimine-1.21.1.1NF.jar')
 }
+
+configurations {
+    ideCommon {
+        canBeConsumed = false
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+        }
+    }
+}
+
+dependencies {
+    ideCommon(project(':common')) {
+        capabilities {
+            requireCapability "$group:$mod_id"
+        }
+    }
+}
+
+eclipse.classpath.plusConfigurations += [configurations.ideCommon]
 
 tasks.named('compileJava', JavaCompile) {
     dependsOn(configurations.commonJava)
