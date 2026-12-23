@@ -1,6 +1,5 @@
 package dev.nekotune.persistent_destruction.common;
 
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
@@ -9,8 +8,6 @@ import org.slf4j.LoggerFactory;
 
 import dev.nekotune.persistent_destruction.common.core.network.PDNetworkRegistry;
 import dev.nekotune.persistent_destruction.common.server.PersistentDestructionServer;
-import dev.nekotune.platform_api.common.core.Enums.Loader;
-import dev.nekotune.platform_api.api.ModDependency;
 
 public final class PersistentDestruction {
     public static final String MOD_ID = "persistent_destruction";
@@ -31,14 +28,5 @@ public final class PersistentDestruction {
     }
 
     private PersistentDestruction() {
-    }
-
-    public static final class Dependencies {
-
-        public static final ModDependency MULTI_MINE = new ModDependency(
-                "multimine", Set.of(Loader.NEOFORGE));
-
-        private Dependencies() {
-        }
     }
 }

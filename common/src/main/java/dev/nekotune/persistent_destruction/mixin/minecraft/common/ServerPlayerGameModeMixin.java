@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.nekotune.persistent_destruction.common.server.extension.PDServerLevel_;
 import dev.nekotune.persistent_destruction.common.server.hook.ServerPlayerGameModeHooks;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
-import dev.nekotune.persistent_destruction.common.server.service.IWriteableBlockDestructionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -41,13 +40,11 @@ public abstract class ServerPlayerGameModeMixin {
     }
 
     @Inject(method = "handleBlockBreakAction", at = @At("RETURN"))
-    private void persistent_destruction$syncOnAbort(final BlockPos pos,
+    private void persistent_destruction$hookHandleBlockBreakAction(final BlockPos pos,
             final ServerboundPlayerActionPacket.Action action, final Direction face,
             final int maxBuildHeight, final int sequence, final CallbackInfo ci) {
-        final IBlockDestructionService blockDestruction = PDServerLevel_.get(this.level).blockDestruction();
-        if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK
-                && blockDestruction instanceof final IWriteableBlockDestructionService writeable)
-            writeable.sync(this.player, pos);
+        ServerPlayerGameModeHooks.onHandleBlockBreakAction(pos, action, face, maxBuildHeight,
+                sequence, this.level, this.player);
     }
 
     @ModifyConstant(method = "handleBlockBreakAction", constant = @Constant(floatValue = 0.7F))

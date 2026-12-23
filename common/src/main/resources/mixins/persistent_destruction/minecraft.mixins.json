@@ -10,10 +10,13 @@
     "common.ServerPlayerGameModeMixin"
   ],
   "client": [
+    "client.MinecraftMixin",
     "client.LevelRendererAccessor",
     "client.LevelRendererMixin",
     "client.MultiPlayerGameModeAccessor",
-    "client.MultiPlayerGameModeMixin"
+    "client.MultiPlayerGameModeMixin",
+    "client.ClientLevelAccessor",
+    "client.ClientLevelMixin"
   ],
   "server": [],
   "injectors": {

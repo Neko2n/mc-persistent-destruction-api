@@ -1,6 +1,6 @@
 package dev.nekotune.persistent_destruction.common.server.service;
 
-public interface ITickableService {
+public interface ITickable {
     
     public void tick();
 }

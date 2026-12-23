@@ -7,16 +7,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import dev.nekotune.persistent_destruction.common.PersistentDestruction;
+import dev.nekotune.persistent_destruction.client.PersistentDestructionClient;
+import dev.nekotune.persistent_destruction.common.core.BlockDestructionData;
 import dev.nekotune.persistent_destruction.mixin.ClassExtensionMixin;
 import dev.nekotune.persistent_destruction.mixin.minecraft.client.LevelRendererAccessor;
 import dev.nekotune.persistent_destruction.mixin.minecraft.client.LevelRendererMixin;
-import dev.nekotune.persistent_destruction.mixin.minecraft.client.MultiPlayerGameModeAccessor;
+import dev.nekotune.platform_api.api.Platform;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
@@ -59,14 +59,25 @@ public final class PDLevelRenderer_ {
 
     public PDLevelRenderer_(final LevelRenderer levelRenderer) {
         this.levelRenderer = levelRenderer;
+
+        // Clear rendered block cracks when the chunk they're in is unloaded
+        Platform.get().events().onChunkUnloadEvent().subscribe(payload -> {
+            if (!this.useCustomBlockDestructionRenderer()
+                    || !payload.level().isClientSide())
+                return;
+            for (final long key : this.persistentBlockDestruction.keySet().toLongArray()) {
+                final BlockPos pos = BlockPos.of(key);
+                if (new ChunkPos(pos).equals(payload.chunk().getPos()))
+                    this.clearRenderedBlockDestruction(pos);
+            }
+        });
     }
 
     /**
      * @return Whether to use the mod's custom block damage renderer
      */
-    public boolean useCustomBlockDestructionRenderer() {
-        return PDLevelRenderer_.blockDamageRendererEnabled
-                && !PersistentDestruction.Dependencies.MULTI_MINE.isLoaded();
+    protected boolean useCustomBlockDestructionRenderer() {
+        return PDLevelRenderer_.blockDamageRendererEnabled;
     }
 
     /**
@@ -76,7 +87,7 @@ public final class PDLevelRenderer_ {
         if (this.level != level) {
             this.level = level;
             for (final long key : this.persistentBlockDestruction.keySet().toLongArray())
-                this.clearBlockDestruction(BlockPos.of(key));
+                this.clearRenderedBlockDestruction(BlockPos.of(key));
         }
     }
 
@@ -86,8 +97,13 @@ public final class PDLevelRenderer_ {
     public void blockChanged(final BlockGetter level, final BlockPos pos,
             final BlockState oldState, final BlockState newState, final int flags) {
         if (this.useCustomBlockDestructionRenderer()
-                && oldState.getBlock() != newState.getBlock())
-            this.clearBlockDestruction(pos);
+                && oldState.getBlock() != newState.getBlock()) {
+            this.clearRenderedBlockDestruction(pos);
+            final BlockDestructionData d = PersistentDestructionClient
+                    .getBlockDestruction(pos);
+            if (!newState.isAir() && d.isDamaged() && !d.isBroken())
+                this.setRenderedBlockDestructionStage(pos, d.stage());
+        }
     }
 
     /**
@@ -101,29 +117,8 @@ public final class PDLevelRenderer_ {
         if (player == null || breakerId != player.getId())
             return;
         ci.cancel();
-        if (progress >= 0 && progress < 10 && progress > this.getBlockDestruction(blockPos))
-            this.setBlockDestruction(blockPos, progress);
-    }
-
-    /**
-     * @see LevelRendererMixin#persistent_destruction$hookOnChunkLoaded
-     */
-    public void onChunkLoaded(final ChunkPos chunkPos) {
-        for (final long key : this.persistentBlockDestruction.keySet().toLongArray()) {
-            final BlockPos pos = BlockPos.of(key);
-            if (new ChunkPos(pos).equals(chunkPos))
-                this.clearBlockDestruction(pos);
-        }
-    }
-
-    public void raisePredictiveDestroyingProgress(final MultiPlayerGameMode gameMode,
-            final BlockPos blockPos, final int stage) {
-        if (!this.useCustomBlockDestructionRenderer())
-            return;
-        final var accessor = (MultiPlayerGameModeAccessor) gameMode;
-        if (accessor.persistent_destruction$getDestroyBlockPos().equals(blockPos))
-            accessor.persistent_destruction$setDestroyProgress(
-                    Math.max(accessor.persistent_destruction$getDestroyProgress(), stage / 10f));
+        if (progress >= 0 && progress < 10 && progress > this.getRenderedBlockDestructionStage(blockPos))
+            this.setRenderedBlockDestructionStage(blockPos, progress);
     }
 
     /**
@@ -132,7 +127,7 @@ public final class PDLevelRenderer_ {
      * @param pos The block to get the destruction level for
      * @return The destruction stage being rendered for the given block
      */
-    public int getBlockDestruction(final BlockPos pos) {
+    public int getRenderedBlockDestructionStage(final BlockPos pos) {
         final @Nullable BlockDestructionProgress current = this.persistentBlockDestruction
                 .get(pos.asLong());
         return current == null ? -1 : current.getProgress();
@@ -144,8 +139,10 @@ public final class PDLevelRenderer_ {
      * @param blockPos The block to render the destruction for
      * @param stage    The destruction stage to render
      */
-    public void setBlockDestruction(final BlockPos blockPos, final int stage) {
-        this.clearBlockDestruction(blockPos);
+    public void setRenderedBlockDestructionStage(final BlockPos blockPos, final int stage) {
+        if (!this.useCustomBlockDestructionRenderer())
+            return;
+        this.clearRenderedBlockDestruction(blockPos);
         final var entry = new BlockDestructionProgress(Integer.MIN_VALUE, blockPos.immutable());
         entry.setProgress(stage);
         this.persistentBlockDestruction.put(blockPos.asLong(), entry);
@@ -157,7 +154,9 @@ public final class PDLevelRenderer_ {
      * 
      * @param blockPos The position to clear the destruction rendering for
      */
-    public void clearBlockDestruction(final BlockPos blockPos) {
+    public void clearRenderedBlockDestruction(final BlockPos blockPos) {
+        if (!this.useCustomBlockDestructionRenderer())
+            return;
         final @Nullable BlockDestructionProgress entry = this.persistentBlockDestruction
                 .remove(blockPos.asLong());
         final @Nullable SortedSet<BlockDestructionProgress> set = this.destructionProgress().get(blockPos.asLong());

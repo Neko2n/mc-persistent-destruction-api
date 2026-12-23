@@ -6,13 +6,14 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 import dev.nekotune.persistent_destruction.common.PersistentDestructionConfig;
 import dev.nekotune.persistent_destruction.common.server.service.IBlockDestructionService;
-import dev.nekotune.persistent_destruction.common.server.service.ITickableService;
-import dev.nekotune.persistent_destruction.common.server.service.implementation.PDBlockDestructionService;
+import dev.nekotune.persistent_destruction.common.server.service.IChunkAware;
+import dev.nekotune.persistent_destruction.common.server.service.ITickable;
 import dev.nekotune.persistent_destruction.mixin.ClassExtensionMixin;
 import dev.nekotune.persistent_destruction.mixin.minecraft.common.ServerLevelMixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 
 /**
  * Extended logic appended to ServerLevels.
@@ -38,8 +39,7 @@ public final class PDServerLevel_ {
 
     public PDServerLevel_(final ServerLevel level) {
         this.level = level;
-        this.blockDestruction = PersistentDestructionConfig.get()
-                .blockDestructionImplementationFactory().apply(level);
+        this.blockDestruction = PersistentDestructionConfig.getDestructionService().apply(level);
     }
 
     /**
@@ -54,7 +54,7 @@ public final class PDServerLevel_ {
      */
     public void tick(final BooleanSupplier hasTimeLeft) {
         final IBlockDestructionService blockDestruction = this.blockDestruction();
-        if (blockDestruction instanceof final ITickableService tickable) {
+        if (blockDestruction instanceof final ITickable tickable) {
             tickable.tick();
         }
     }
@@ -65,12 +65,13 @@ public final class PDServerLevel_ {
     public void onBlockStateChange(final BlockPos pos, final BlockState oldState,
             final BlockState newState) {
         if (oldState.getBlock() != newState.getBlock()) {
+            this.blockDestruction().clear(pos);
+        }
+    }
 
-            // Clear block destruction data when the block changes
-            final IBlockDestructionService blockDestruction = this.blockDestruction();
-            if (blockDestruction instanceof final PDBlockDestructionService slashedBlockDestruction) {
-                slashedBlockDestruction.clear(pos);
-            }
+    public void onChunkUnload(final ChunkAccess chunk) {
+        if (this.blockDestruction() instanceof final IChunkAware chunkAware) {
+            chunkAware.onChunkUnload(chunk);
         }
     }
 }

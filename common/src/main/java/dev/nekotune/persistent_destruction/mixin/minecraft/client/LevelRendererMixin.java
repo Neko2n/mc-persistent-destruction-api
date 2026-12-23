@@ -14,7 +14,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(value = LevelRenderer.class)
@@ -45,11 +44,5 @@ public abstract class LevelRendererMixin implements ClassExtensionMixin<PDLevelR
     private void persistent_destruction$hookDestroyBlockProgress(final int breakerId,
             final BlockPos pos, final int progress, final CallbackInfo ci) {
         this.persistent_destruction$levelRendererExtension.destroyBlockProgress(breakerId, pos, progress, ci);
-    }
-
-    @Inject(method = "onChunkLoaded", at = @At("HEAD"))
-    private void persistent_destruction$hookOnChunkLoaded(final ChunkPos chunkPos,
-            final CallbackInfo ci) {
-        this.persistent_destruction$levelRendererExtension.onChunkLoaded(chunkPos);
     }
 }
